@@ -1,0 +1,46 @@
+# Rebuilds repo.json from each plugin's own repo.json, so one link in Dalamud lists them all.
+name: Update plugin list
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Merge the plugins' lists
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          for name in AetherTweaks AetherDuty AetherMarket; do
+            # If any plugin's list can't be read, stop: better an old list than one missing a plugin.
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Seruthei/$name/main/repo.json?t=$(date +%s)" -o "$tmp/$name.json"
+            jq -e 'type == "array" and length > 0' "$tmp/$name.json" > /dev/null
+          done
+          jq -s 'add' "$tmp/AetherTweaks.json" "$tmp/AetherDuty.json" "$tmp/AetherMarket.json" > repo.json
+
+      - name: Commit if anything changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- repo.json; then
+            git add repo.json
+            git commit -m "Update plugin list"
+            git push
+          elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $(( 45 * 86400 )) ]; then
+            # GitHub turns off timed runs after 60 days without a commit, so leave a sign of life now and then.
+            git commit --allow-empty -m "Keep the plugin list updating"
+            git push
+          fi

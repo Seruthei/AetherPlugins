@@ -18,7 +18,11 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # main as it is when this run starts, not when it was asked for: two releases close together queue two runs,
+      # and the second would otherwise start from the copy before the first one's commit and be refused on push.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Merge the plugins' lists
         env:

@@ -1,4 +1,5 @@
 # Rebuilds repo.json from each plugin's own repo.json, so one link in Dalamud lists them all.
+# Each plugin's Release workflow starts this right after a new version; the timer is the fallback.
 name: Update plugin list
 
 on:
@@ -20,12 +21,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Merge the plugins' lists
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           for name in AetherTweaks AetherDuty AetherMarket; do
             # If any plugin's list can't be read, stop: better an old list than one missing a plugin.
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Seruthei/$name/main/repo.json?t=$(date +%s)" -o "$tmp/$name.json"
+            # Read through GitHub's API, not raw.githubusercontent.com: that one can hand out a copy up to 5 minutes old,
+            # and a plugin's release starts this right after its push.
+            curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/Seruthei/$name/contents/repo.json?ref=main" -o "$tmp/$name.json"
             jq -e 'type == "array" and length > 0' "$tmp/$name.json" > /dev/null
           done
           jq -s 'add' "$tmp/AetherTweaks.json" "$tmp/AetherDuty.json" "$tmp/AetherMarket.json" > repo.json

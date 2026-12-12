@@ -1,11 +1,11 @@
-# Aether Plugins
+# Aether Plugins: a Dalamud plugin repository for FFXIV
 
-One link for all of Seruthei's Dalamud plugins for Final Fantasy XIV.
+One link for all of Seruthei's Dalamud plugins for Final Fantasy XIV (FFXIV).
 
 | Plugin | What it does |
 |---|---|
-| [AetherTweaks](https://github.com/Seruthei/AetherTweaks) | A grab-bag of small UI and quality-of-life tweaks. |
-| [AetherDuty](https://github.com/Seruthei/AetherDuty) | Runs duties on a loop, with loot goals and item protection. |
+| [AetherTweaks](https://github.com/Seruthei/AetherTweaks) | Small inventory, market board, gear and materia tweaks, plus retainer timers and checklists. |
+| [AetherDuty](https://github.com/Seruthei/AetherDuty) | Runs duties on a loop and levels jobs and Trusts, with loot goals and item protection. |
 | [AetherMarket](https://github.com/Seruthei/AetherMarket) | Sells your bags and keeps your retainers' listings the cheapest, with pricing guards. Plus ways to make gil. |
 
 **[Join the Discord](https://discord.gg/UsTnrZvrsK)** for help, update news, bug reports and ideas.
